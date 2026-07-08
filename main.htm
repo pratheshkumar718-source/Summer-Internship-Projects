@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision ai - Accessible Navigation for Visually Challenged</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0a1628;
+            --secondary-bg: #1e3a5f;
+            --accent-yellow: #ffd700;
+            --accent-white: #ffffff;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --emergency-red: #ff4444;
+            --success-green: #00c851;
+            --high-contrast-border: 3px solid #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--primary-bg) 100%);
+            padding: 20px;
+            border-bottom: var(--high-contrast-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-item {
+            background-color: var(--secondary-bg);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid var(--accent-yellow);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background-color: var(--success-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Container */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1920px;
+            margin: 0 auto;
+            height: calc(100vh - 100px);
+        }
+
+        /* Map Section */
+        .map-section {
+            background-color: var(--secondary-bg);
+            border-radius: 20px;
+            border: var(--high-contrast-border);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .map-header {
+            background-color: rgba(10, 22, 40, 0.95);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--accent-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-title {
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            font-weight: bold;
+        }
+
+        .map-container {
+            height: calc(100% - 70px);
+            background: linear-gradient(135deg, #1a3a5f 0%, #0a1628 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .map-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .route-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 400px;
+            border: 5px solid var(--accent-yellow);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .current-location {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background-color: var(--accent-yellow);
+            border: 5px solid var(--primary-bg);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* Camera Section */
+        .camera-section {
+            background-color: var(--secondary-bg);
+            border-radius: 20px;
+            border: var(--high-contrast-border);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .camera-header {
+            background-color: rgba(10, 22, 40, 0.95);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--accent-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .camera-feed {
+            height: calc(100% - 70px);
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .camera-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .ai-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(10, 22, 40, 0.9);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 3px solid var(--accent-yellow);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .detection-box {
+            position: absolute;
+            border: 4px solid var(--accent-yellow);
+            background-color: rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--accent-yellow);
+        }
+
+        /* Instructions Panel */
+        .instructions-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(10, 22, 40, 0.95);
+            padding: 25px 40px;
+            border-radius: 20px;
+            border: 4px solid var(--accent-yellow);
+            min-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .instruction-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .instruction-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-white);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .instruction-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .control-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-white);
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+        }
+
+        .emergency-btn {
+            background-color: var(--emergency-red);
+            color: var(--accent-white);
+            animation: emergencyPulse 1.5s infinite;
+            border: 5px solid var(--accent-white);
+            width: 100px;
+            height: 100px;
+            font-size: 1.2rem;
+        }
+
+        @keyframes emergencyPulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 0 20px rgba(255, 68, 68, 0);
+                transform: scale(1.05);
+            }
+        }
+
+        .voice-btn {
+            background-color: var(--accent-yellow);
+            color: var(--primary-bg);
+        }
+
+        .control-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Voice Wave Animation */
+        .voice-wave {
+            display: none;
+            position: fixed;
+            bottom: 250px;
+            right: 50px;
+            gap: 5px;
+            align-items: center;
+            height: 60px;
+        }
+
+        .voice-wave.active {
+            display: flex;
+        }
+
+        .wave-bar {
+            width: 8px;
+            background-color: var(--accent-yellow);
+            border-radius: 4px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) { height: 20px; animation-delay: 0s; }
+        .wave-bar:nth-child(2) { height: 40px; animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { height: 60px; animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { height: 40px; animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { height: 20px; animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1); }
+        }
+
+        /* Navigation Steps */
+        .nav-steps {
+            position: fixed;
+            top: 120px;
+            left: 30px;
+            background-color: rgba(10, 22, 40, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            border: 3px solid var(--accent-yellow);
+            min-width: 300px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .nav-steps-title {
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            margin-bottom: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--accent-yellow);
+            padding-bottom: 10px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--secondary-bg);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            border-color: var(--accent-yellow);
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-yellow);
+            color: var(--primary-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-distance {
+            color: var(--accent-yellow);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .step-instruction {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Accessibility Features */
+        .accessibility-bar {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .accessibility-btn {
+            background-color: var(--secondary-bg);
+            border: 3px solid var(--accent-white);
+            color: var(--accent-white);
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .accessibility-btn:hover {
+            background-color: var(--accent-yellow);
+            color: var(--primary-bg);
+            transform: translateX(-5px);
+        }
+
+        /* Destination Info */
+        .destination-info {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background-color: rgba(10, 22, 40, 0.95);
+            padding: 25px 35px;
+            border-radius: 20px;
+            border: 3px solid var(--success-green);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .destination-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .destination-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--success-green);
+        }
+
+        .eta-info {
+            margin-top: 10px;
+            font-size: 1.3rem;
+            color: var(--accent-yellow);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+            
+            .nav-steps {
+                display: none;
+            }
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border: 8px solid var(--secondary-bg);
+            border-top: 8px solid var(--accent-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 9999;
+            display: none;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background-color: var(--secondary-bg);
+            color: var(--accent-white);
+            padding: 20px 40px;
+            border-radius: 15px;
+            border: 3px solid var(--accent-yellow);
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <span>Vision ai</span>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator"></div>
+                <span>GPS Active</span>
+            </div>
+            <div class="status-item">
+                <span>📶</span>
+                <span>Strong Signal</span>
+            </div>
+            <div class="status-item">
+                <span>🔋</span>
+                <span>85%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Map Section -->
+        <div class="map-section">
+            <div class="map-header">
+                <div class="map-title"> GPS Navigation</div>
+                <div style="color: var(--accent-yellow); font-size: 1.2rem;">Live Tracking</div>
+            </div>
+            <div class="map-container">
+                <div class="map-grid"></div>
+                <div class="route-line"></div>
+                <div class="current-location"></div>
+                <div style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 10px; border: 2px solid var(--accent-yellow);">
+                    <div style="color: var(--accent-yellow); font-size: 1.2rem; font-weight: bold;">Distance</div>
+                    <div style="font-size: 2rem; font-weight: bold;">450m</div>
+                </div>
+                <div style="position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 10px; border: 2px solid var(--accent-yellow);">
+                    <div style="color: var(--accent-yellow); font-size: 1.2rem; font-weight: bold;">Speed</div>
+                    <div style="font-size: 2rem; font-weight: bold;">4.2 km/h</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Section -->
+        <div class="camera-section">
+            <div class="camera-header">
+                <div class="map-title">📷 AI Vision</div>
+                <div style="color: var(--success-green); font-size: 1.2rem;">● Recording</div>
+            </div>
+            <div class="camera-feed">
+                <div class="map-grid" style="opacity: 0.3;"></div>
+                <div class="camera-placeholder">
+                    <div class="camera-icon">📹</div>
+                    <div style="font-size: 1.5rem; margin-bottom: 10px;">Camera Active</div>
+                    <div style="font-size: 1.1rem;">AI analyzing surroundings...</div>
+                </div>
+                
+                <!-- AI Detection Boxes -->
+                <div class="detection-box" style="top: 100px; left: 80px; width: 200px;">
+                    🚶 Pedestrian Path
+                </div>
+                <div class="detection-box" style="top: 250px; right: 100px; width: 180px;">
+                    🚧 Obstacle Ahead
+                </div>
+                
+                <div class="ai-overlay">
+                    <div style="color: var(--accent-yellow); margin-bottom: 5px;">AI Status</div>
+                    <div>✓ Path Clear</div>
+                </div>
+
+                <!-- Voice Instructions -->
+                <div class="instructions-panel">
+                    <div class="instruction-icon">⬅️</div>
+                    <div class="instruction-label">Voice Instruction</div>
+                    <div class="instruction-text">Turn left in 10 meters</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Steps -->
+    <div class="nav-steps">
+        <div class="nav-steps-title">🛤️ Route Steps</div>
+        <div class="step active">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <div class="step-distance">Current</div>
+                <div class="step-instruction">Walk straight ahead</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <div class="step-distance">10m</div>
+                <div class="step-instruction">Turn left</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <div class="step-distance">150m</div>
+                <div class="step-instruction">Continue straight</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <div class="step-distance">300m</div>
+                <div class="step-instruction">Destination ahead</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Destination Info -->
+    <div class="destination-info">
+        <div class="destination-label">📍 Destination</div>
+        <div class="destination-name">Central Park Entrance</div>
+        <div class="eta-info">⏱️ ETA: 6 minutes</div>
+    </div>
+
+    <!-- Accessibility Controls -->
+    <div class="accessibility-bar">
+        <button class="accessibility-btn" onclick="adjustVolume()">
+            <span>🔊</span>
+            <span>Volume</span>
+        </button>
+        <button class="accessibility-btn" onclick="toggleContrast()">
+            <span>🔲</span>
+            <span>Contrast</span>
+        </button>
+        <button class="accessibility-btn" onclick="repeatInstruction()">
+            <span>🔁</span>
+            <span>Repeat</span>
+        </button>
+        <button class="accessibility-btn" onclick="callHelp()">
+            <span>📞</span>
+            <span>Help</span>
+        </button>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <button class="control-button voice-btn" onclick="toggleVoice()" title="Voice Control">
+            🎤
+        </button>
+        <button class="control-button emergency-btn" onclick="emergencyHelp()" title="Emergency Help">
+            🆘<br>SOS
+        </button>
+    </div>
+
+    <!-- Voice Wave Animation -->
+    <div class="voice-wave" id="voiceWave">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Notification</div>
+
+    <script>
+        // Voice Control Toggle
+        function toggleVoice() {
+            const wave = document.getElementById('voiceWave');
+            wave.classList.toggle('active');
+            showToast('Voice control activated');
+        }
+
+        // Emergency Help
+        function emergencyHelp() {
+            showToast('🚨 Emergency services contacted!', 'error');
+            // Simulate emergency contact
+            setTimeout(() => {
+                showToast('Location shared with emergency contacts');
+            }, 2000);
+        }
+
+        // Adjust Volume
+        function adjustVolume() {
+            showToast('Volume controls opened');
+        }
+
+        // Toggle Contrast
+        function toggleContrast() {
+            document.body.classList.toggle('high-contrast');
+            showToast('Contrast mode toggled');
+        }
+
+        // Repeat Instruction
+        function repeatInstruction() {
+            showToast('🔊 "Turn left in 10 meters"');
+        }
+
+        // Call Help
+        function callHelp() {
+            showToast('Connecting to support...');
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.borderColor = type === 'error' ? 'var(--emergency-red)' : 'var(--accent-yellow)';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const instructions = [
+                'Turn left in 10 meters',
+                'Clear path ahead',
+                'Intersection approaching',
+                'Continue straight for 50 meters'
+            ];
+            
+            const randomInstruction = instructions[Math.floor(Math.random() * instructions.length)];
+            document.querySelector('.instruction-text').textContent = randomInstruction;
+        }, 10000);
+
+        // Initialize
+        window.addEventListener('load', () => {
+            showToast('Welcome to Vision ai - Navigation started');
+        });
+
+        // Keyboard shortcuts for accessibility
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'e' || e.key === 'E') {
+                emergencyHelp();
+            }
+            if (e.key === 'v' || e.key === 'V') {
+                toggleVoice();
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                repeatInstruction();
+            }
+        });
+    </script>
+</body>
+</html>
